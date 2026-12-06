@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Liście na strumieniu — alfa 0.1 / WorldViz Vizard 8 / Windows.
+"""Strumień spokoju — alfa 0.1 (adaptacja przykładu Liście na strumieniu) / WorldViz Vizard 8 / Windows.
 
 Uruchom F5 w Vizardzie. Nie wymaga modeli, tekstur ani bibliotek zewnętrznych.
 ENTER: start sesji; SPACJA: liść; P: pauza; R: nowa sesja;
@@ -34,6 +34,7 @@ import vizact
 import viz
 import vizact
 import vizinput
+import vizshape
 
 def start_display():
     choice = vizinput.choose('Display mode / Tryb wyswietlania',
@@ -112,7 +113,7 @@ class ControllerButtons:
 
 SEED = 2418
 SESSION_SECONDS = 300.0
-FLOW_SPEED = 0.36                  # m/s, prędkość oddalania się liści
+FLOW_SPEED = 0.20                 # m/s, prędkość oddalania się liści
 AMBIENT_LEAVES = 16
 MAX_USER_LEAVES = 14              # pula, bez tworzenia obiektów co klatkę
 RELEASE_COOLDOWN = 1.5
@@ -205,11 +206,11 @@ def make_leaf(color):
 class StreamScene(object):
     def __init__(self):
         rng = random.Random(SEED)
-        viz.clearcolor(.69,.80,.81)
+        viz.clearcolor(.82,.88,.92)
         box([0,-.31,14], [90,.3,90], (.29,.39,.29))
         w = STREAM_WIDTH * .5
         quad((-w,-.025,-2),(-w,-.025,STREAM_LENGTH),
-             (w,-.025,STREAM_LENGTH),(w,-.025,-2),(.24,.46,.49))
+            (w,-.025,STREAM_LENGTH),(w,-.025,-2),(.35,.65,.68))
         for side in [-1,1]:
             box([side*(w+.22),-.055,15], [.44,.13,34], (.46,.46,.32))
         # Pomost do początku strumienia, poziom stóp y=0.
@@ -225,7 +226,7 @@ class StreamScene(object):
                 for layer in range(3):
                     crown([x,h*.32+layer*h*.16,z],
                           h*(.29-layer*.055),h*.40,
-                          (.20+layer*.03,.34+layer*.045,.28+layer*.015))
+                         (.32+layer*.03,.48+layer*.045,.36+layer*.015))
         self.ripples = []
         for i in range(42):
             length = rng.uniform(.13,.5)
@@ -246,6 +247,10 @@ class StreamScene(object):
             node.visible(not user)
             self.leaves.append(item)
         self.time = 0.0
+        self.breath_sphere = vizshape.addSphere(radius=0.25)
+        self.breath_sphere.setPosition([0, 1.8, 3])
+        self.breath_sphere.color(.85, .95, 1.0)
+        self.breath_sphere.disable(viz.LIGHTING)
         self.update(0)
 
     def release(self):
@@ -266,6 +271,8 @@ class StreamScene(object):
     def update(self, dt):
         self.time += dt
         t = self.time
+        scale = 1.0 + 0.25 * math.sin(t * math.tau / 8)
+        self.breath_sphere.setScale([scale, scale, scale])
         for node,x,z,phase in self.ripples:
             node.setPosition([x+.025*math.sin(t*.3+phase),-.016,
                               1.2+(z-1.2+t*FLOW_SPEED*.8)%(STREAM_LENGTH-1.2)])
@@ -346,25 +353,25 @@ class Experience(object):
     def refresh(self):
         f = self.elapsed / max(1,SESSION_SECONDS)
         if not self.running:
-            message = 'Liście na strumieniu\nUsiądź wygodnie. To chwila na obserwację.\nNaciśnij ENTER lub A, gdy chcesz zacząć.'
+            message = 'Strumień spokoju\nUsiądź wygodnie i rozluźnij ramiona.\nNaciśnij ENTER lub A, aby rozpocząć.'
         elif self.paused:
             message = 'Pauza\nMożesz przerwać w dowolnym momencie.\nP lub B — wróć do ćwiczenia.'
         elif f >= 1:
             message = 'Na dziś wystarczy.\nZauważ otoczenie i kontakt stóp z podłożem.\nCo zabierzesz z tej chwili do swojego dnia?'
         elif self.elapsed < self.feedback_until:
-            message = 'Możesz powierzyć tę myśl liściowi.\nObserwuj przez chwilę, jak płynie.\nNie musisz sprawdzać, czy myśl zniknęła.'
+            message = 'Obserwuj, jak liść spokojnie odpływa.\nRozluźnij ciało i skup się na oddechu.\nPozostań przez chwilę tu i teraz.'
         elif f < .10:
-            message = 'Zauważ wodę, kolory i płynące liście.\nOddychaj tak, jak jest Ci wygodnie.\nNie musisz niczego zmieniać.'
+            message = 'Obserwuj powoli pulsującą kulę.\nMożesz podążać za jej rytmem.\nOddychaj swobodnie i bez wysiłku.'
         elif f < .24:
-            message = 'Gdy zauważysz myśl, możesz wyobrazić ją na liściu.\nSPACJA lub spust wypuszcza liść na wodę.\nNie wpisuj myśli — wystarczy ją zauważyć.'
+            message = 'Zauważ swój wdech i wydech.\nRozluźnij ramiona i obserwuj płynące liście.\nNie musisz się nigdzie spieszyć.'
         elif f < .46:
-            message = 'Pozwól liściowi płynąć we własnym tempie.\nJeśli myśl wraca, to w porządku.\nMożesz zauważyć ją jeszcze raz.'
+            message = 'Poczuj, jak powietrze wpływa i wypływa.\nOddychaj w swoim naturalnym rytmie.\nPozwól sobie na chwilę odpoczynku.'
         elif f < .72:
-            message = 'Kiedy pochłonie Cię jakaś historia,\nłagodnie wróć do widoku strumienia.\nNie trzeba zatrzymywać myśli.'
+            message = 'Jeśli Twoja uwaga odpływa,\nłagodnie wróć do swojego oddechu.\nSkup się na spokojnym ruchu wody.'
         elif f < .92:
-            message = 'Możesz wypuścić kolejny liść albo tylko patrzeć.\nNie ma właściwej liczby liści.\nSpokój nie jest warunkiem ukończenia.'
+            message = 'Obserwuj wodę i otaczającą Cię naturę.\nOddychaj swobodnie, bez pośpiechu.\nNie musisz osiągać żadnego konkretnego stanu.'
         else:
-            message = 'Za chwilę zakończymy.\nZauważ także dźwięki w swoim pokoju.\nMożesz wracać do zauważania myśli bez gogli.'
+            message = 'Za chwilę zakończymy.\nWeź spokojny, naturalny oddech.\nPowoli przenieś uwagę na swoje otoczenie.'
         if message != self.last_message:
             self.text.message(message)
             self.last_message = message
@@ -403,5 +410,5 @@ def update():
 
 
 vizact.onupdate(0,update)
-print('Liście na strumieniu | alfa 0.1 | ' + rig.mode)
+print('Strumień spokoju | alfa 0.1 | ' + rig.mode)
 print('ENTER start | SPACJA liść | P pauza | R reset | H napisy | HOME widok')
