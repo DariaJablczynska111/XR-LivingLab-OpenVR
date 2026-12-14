@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Strumień spokoju — alfa 0.1 (adaptacja przykładu Liście na strumieniu) / WorldViz Vizard 8 / Windows.
 
-Uruchom F5 w Vizardzie. Nie wymaga modeli, tekstur ani bibliotek zewnętrznych.
 ENTER: start sesji; SPACJA: liść; P: pauza; R: nowa sesja;
 H: napisy; strzałki: rozglądanie; HOME: przywróć widok; ESC: wyjście.
 
